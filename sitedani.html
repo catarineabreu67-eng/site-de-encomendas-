@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Aviso de Encomenda com WhatsApp</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f9;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.2);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .phone-input {
+      display: flex;
+      align-items: center;
+    }
+    .phone-input span {
+      background: #eee;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-right: none;
+      border-radius: 5px 0 0 5px;
+    }
+    .phone-input input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 0 5px 5px 0;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    textarea {
+      border-radius: 5px;
+    }
+    button {
+      background-color: #28a745;
+      color: white;
+      cursor: pointer;
+      margin-top: 15px;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    #mapa {
+      margin-top: 20px;
+      width: 100%;
+      height: 250px;
+      background-color: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      color: #555;
+      font-weight: bold;
+    }
+    #avisos {
+      margin-top: 20px;
+    }
+    .aviso {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+      color: #0c5460;
+    }
+  </style>
+</head>
+<body>
+  <h1>Aviso de Encomenda</h1>
+
+  <div class="container">
+    <label for="nome">Nome da pessoa:</label>
+    <input type="text" id="nome" placeholder="Digite o nome">
+
+    <label for="sala">Número da sala:</label>
+    <input type="text" id="sala" placeholder="Digite o número da sala">
+
+    <label for="telefone">Número do WhatsApp:</label>
+    <div class="phone-input">
+      <span>+55</span>
+      <input type="text" id="telefone" placeholder="Ex: 11987654321">
+    </div>
+
+    <label for="info">Informação opcional:</label>
+    <textarea id="info" placeholder="Ex: pacote frágil (opcional)"></textarea>
+
+    <button onclick="adicionarAviso()">Adicionar aviso</button>
+
+
+    <h2>Painel do responsável (somente para controle interno)</h2>
+    <div id="avisos"></div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      const avisosSalvos = JSON.parse(localStorage.getItem("avisos")) || [];
+      avisosSalvos.forEach(aviso => exibirAviso(aviso));
+    }
+
+    function adicionarAviso() {
+      const nome = document.getElementById("nome").value.trim();
+      const sala = document.getElementById("sala").value.trim();
+      const telefone = document.getElementById("telefone").value.trim();
+      const info = document.getElementById("info").value.trim();
+
+      if (!nome || !sala || !telefone) {
+        alert("Por favor, preencha o nome, a sala e o número do WhatsApp!");
+        return;
+      }
+
+      const numeroCompleto = "55" + telefone; 
+      const aviso = { nome, sala, telefone: numeroCompleto, info };
+
+      
+      let avisos = JSON.parse(localStorage.getItem("avisos")) || [];
+      avisos.push(aviso);
+      localStorage.setItem("avisos", JSON.stringify(avisos));
+
+      exibirAviso(aviso);
+
+      
+      const mensagem = `Olá ${nome}! Sua encomenda chegou e está na sala ${sala}. ${info ? "Obs: " + info : ""}`;
+      const linkWhatsapp = `https://wa.me/${numeroCompleto}?text=${encodeURIComponent(mensagem)}`;
+
+      
+      window.open(linkWhatsapp, "_blank");
+
+      
+      document.getElementById("nome").value = "";
+      document.getElementById("sala").value = "";
+      document.getElementById("telefone").value = "";
+      document.getElementById("info").value = "";
+    }
+
+    function exibirAviso(aviso) {
+      const avisosDiv = document.getElementById("avisos");
+      const avisoDiv = document.createElement("div");
+      avisoDiv.className = "aviso";
+
+      avisoDiv.innerHTML = `
+        📦 Olá <strong>${aviso.nome}</strong>!  
+        Sua encomenda chegou e está disponível na sala <strong>${aviso.sala}</strong>.  
+        📱 WhatsApp: <strong>+${aviso.telefone}</strong>  
+        ${aviso.info ? "<br>ℹ️ Observação: " + aviso.info : ""}
+      `;
+
+      avisosDiv.appendChild(avisoDiv);
+    }
+  </script>
+</body>
+</html>
